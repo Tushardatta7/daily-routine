@@ -5,6 +5,7 @@ import { useTab, useToday, type Tab } from './hooks'
 import { EMPTY, monthOf, newId, removeTask, toggleMark, type Data } from './logic'
 import { cloudStore, localStore, readLocal, type Store } from './store'
 import { History } from './History'
+import { InstallPage } from './Install'
 import { Settings } from './Settings'
 import { SignIn } from './SignIn'
 import { Today, type Actions } from './Today'
@@ -82,6 +83,8 @@ export default function App() {
       deleteTask: (id) => store?.saveTasks(removeTask(tasks(), id, today)).catch(fail),
     }
   }, [store, today, toast])
+
+  if (tab === 'install') return <InstallPage onOpen={() => go('today')} />
 
   if (!authReady) return <div className="splash"><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={72} height={72} /></div>
 

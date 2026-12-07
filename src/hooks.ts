@@ -16,8 +16,8 @@ export function useToday(): string {
   return today
 }
 
-export type Tab = 'today' | 'history' | 'settings'
-const TABS: Tab[] = ['today', 'history', 'settings']
+export type Tab = 'today' | 'history' | 'settings' | 'install'
+const TABS: Tab[] = ['today', 'history', 'settings', 'install']
 const readTab = (): Tab => {
   const h = location.hash.slice(1) as Tab
   return TABS.includes(h) ? h : 'today'
@@ -45,9 +45,16 @@ interface InstallEvent extends Event {
 
 export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
+// The browser can offer the install prompt before React mounts, so catch it from the start.
+let early: InstallEvent | null = null
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  early = e as InstallEvent
+})
+
 /** Browser install prompt (Chrome, Edge, Android). iOS has no prompt: users add it from the Share menu. */
 export function useInstall() {
-  const [evt, setEvt] = useState<InstallEvent | null>(null)
+  const [evt, setEvt] = useState<InstallEvent | null>(() => early)
   const [installed, setInstalled] = useState(
     () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true,
   )
@@ -71,6 +78,7 @@ export function useInstall() {
     if (!evt) return
     await evt.prompt()
     await evt.userChoice
+    early = null
     setEvt(null)
   }
   return { canPrompt: !!evt, installed, prompt }

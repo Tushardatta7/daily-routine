@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { cloudEnabled } from './firebase'
-import { isIos, useInstall } from './hooks'
+import { InstallHelp } from './Install'
 import { dateKey, validateBackup, type Data } from './logic'
 import { Sheet } from './ui'
 
@@ -15,7 +15,6 @@ interface Props {
 }
 
 export function Settings({ user, data, onReplace, onSignIn, onSignOut, toast }: Props) {
-  const install = useInstall()
   const file = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<Data | null>(null)
   const repo = import.meta.env.VITE_REPO_URL
@@ -66,28 +65,7 @@ export function Settings({ user, data, onReplace, onSignIn, onSignOut, toast }: 
 
       <section className="card">
         <h2>Install the app</h2>
-        {install.installed ? (
-          <p>Installed. Open it from your home screen or app list.</p>
-        ) : install.canPrompt ? (
-          <>
-            <p>Install Daily Routine to open it like any other app, even offline.</p>
-            <button className="btn" onClick={install.prompt}>
-              Install
-            </button>
-          </>
-        ) : isIos() ? (
-          <ol className="steps">
-            <li>Open this page in <b>Safari</b>.</li>
-            <li>Tap the <b>Share</b> button.</li>
-            <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-          </ol>
-        ) : (
-          <ul className="steps">
-            <li><b>Android:</b> Chrome menu ⋮ → <b>Add to Home screen</b> or <b>Install app</b>.</li>
-            <li><b>Windows, Mac, Linux:</b> in Chrome or Edge, click the install icon at the right end of the address bar.</li>
-            <li><b>iPhone, iPad:</b> Safari → Share → <b>Add to Home Screen</b>.</li>
-          </ul>
-        )}
+        <InstallHelp />
       </section>
 
       <section className="card">
